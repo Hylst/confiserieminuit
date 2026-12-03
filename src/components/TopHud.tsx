@@ -189,6 +189,7 @@ export const TopHud: React.FC<TopHudProps> = ({
         <button
           onClick={() => onOpenGrimoire('bestiary')}
           title="Carnet des Clients Monstres"
+          aria-label="Carnet des Clients Monstres"
           className="pixel-btn px-2.5 py-1.5 rounded-lg bg-[#261C38] text-[#FFF8E7] text-xs font-bold flex items-center gap-1.5 cursor-pointer"
         >
           <span>🎃</span>
