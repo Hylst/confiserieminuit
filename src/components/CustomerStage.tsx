@@ -38,7 +38,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
   onDirectServeCandyToSlot,
 }) => {
   return (
-    <section className="relative flex-1 min-h-0 w-full overflow-hidden flex flex-col justify-end select-none">
+    <section className="relative flex-1 min-h-[190px] w-full overflow-hidden flex flex-col justify-end select-none">
       {/* 1. Nocturnal Parallax Sky & Crooked Monster Town Silhouette */}
       <div className="absolute inset-0 bg-gradient-to-b from-[#100B1C] via-[#1C1430] to-[#2C1E45] pointer-events-none">
         {/* Stars */}
@@ -200,8 +200,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
           return (
             <div
               key={customer.uid}
-              onClick={() => onSelectCustomerSlot(slotIdx)}
-              className={`group relative flex flex-col items-center justify-end h-full pb-1 transition-all cursor-pointer ${
+              className={`group relative flex flex-col items-center justify-end h-full pb-1 transition-all ${
                 customer.status === 'happy_leaving'
                   ? 'opacity-90 scale-105'
                   : customer.status === 'angry_leaving'
@@ -217,7 +216,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
               {/* 1. Parchment Order Bubble above Monster */}
               {customer.status === 'waiting' && (
                 <div
-                  className={`relative z-20 mb-2 parchment-bubble rounded-2xl px-2.5 py-2 min-w-[116px] md:min-w-[152px] transition-transform ${
+                  className={`relative z-20 mb-2 w-full parchment-bubble rounded-2xl px-1.5 sm:px-2.5 py-2 min-w-0 transition-transform ${
                     needsSelectedCandy
                       ? 'ring-3 ring-[#4EE29A] scale-105'
                       : isSelected
@@ -233,7 +232,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
                   )}
 
                   {/* Requested Candies Row (1 to 3 items) */}
-                  <div className="flex items-center justify-center gap-1.5 md:gap-2">
+                  <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5 md:gap-2">
                     {customer.orders.map((orderItem, orderIdx) => {
                       const candyDef = CANDY_DEFINITIONS.find((c) => c.id === orderItem.candyId)!;
                       const jarState = jars[orderItem.candyId];
@@ -251,14 +250,21 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
                               onDirectServeCandyToSlot(slotIdx, orderItem.candyId);
                             }
                           }}
+                          aria-label={
+                            orderItem.fulfilled
+                              ? `${candyDef.name}, servi`
+                              : canServeNow
+                              ? `Servir ${candyDef.name}, touche ${candyDef.shortcutKey}`
+                              : `Servir ${candyDef.name} : Vide, touche ${candyDef.shortcutKey}`
+                          }
                           title={
                             orderItem.fulfilled
                               ? `${candyDef.name} (Servi !)`
                               : canServeNow
-                              ? `Cliquer pour servir : ${candyDef.name} [Touche ${candyDef.shortcutKey}]`
-                              : `${candyDef.name}  :  Stock épuisé ! Rechargez le bocal [${candyDef.shortcutKey}]`
+                              ? `Cliquer pour servir : ${candyDef.name}`
+                              : `${candyDef.name} : stock épuisé, rechargez le bocal`
                           }
-                          className={`relative w-10 h-10 md:w-11 md:h-11 rounded-xl border-2 flex items-center justify-center transition-all ${
+                          className={`relative h-11 w-11 rounded-xl border-2 flex items-center justify-center transition-all ${
                             orderItem.fulfilled
                               ? 'bg-[#4EE29A]/25 border-[#2D6A4F] scale-90 opacity-75'
                               : canServeNow
@@ -270,7 +276,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
 
                           {/* Shortcut key hint */}
                           {!orderItem.fulfilled && (
-                            <span className="absolute -top-1.5 -right-1.5 w-4 h-4 rounded bg-[#231636] text-[#FFF8E7] font-mono-num text-[9px] font-bold flex items-center justify-center">
+                            <span aria-hidden="true" className="keyboard-only absolute -top-1.5 -right-1.5 w-4 h-4 rounded bg-[#231636] text-[#FFF8E7] font-mono-num text-[9px] font-bold flex items-center justify-center">
                               {candyDef.shortcutKey}
                             </span>
                           )}
@@ -310,7 +316,13 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
               )}
 
               {/* 2. Monster Character Sprite */}
-              <div className="relative flex flex-col items-center">
+              <button
+                type="button"
+                onClick={() => onSelectCustomerSlot(slotIdx)}
+                disabled={customer.status !== 'waiting'}
+                data-testid="customer-slot"
+                className="relative flex min-h-11 flex-col items-center rounded-xl disabled:cursor-default cursor-pointer"
+              >
                 <MonsterSprite
                   monsterId={customer.monsterId}
                   patience={customer.patience}
@@ -334,7 +346,7 @@ export const CustomerStage: React.FC<CustomerStageProps> = ({
                     {customer.currentQuote}
                   </p>
                 </div>
-              </div>
+              </button>
             </div>
           );
         })}

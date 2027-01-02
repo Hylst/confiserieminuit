@@ -14,7 +14,8 @@
     color: #FFF8E7;
     user-select: none;
     -webkit-user-select: none;
-    overflow: hidden;
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
 
@@ -195,4 +196,27 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #6C5396;
+}
+
+/* Consignes clavier masquees sur pointeur grossier */
+@media (pointer: coarse) {
+  .keyboard-only {
+    display: none !important;
+  }
+}
+
+/* Focus clavier visible */
+:where(button, a, input, select, [tabindex]):focus-visible {
+  outline: 2px solid #FFD166;
+  outline-offset: 2px;
+}
+
+/* Mouvement reduit : animations et transitions coupees */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -22,6 +22,7 @@ import { CustomerStage } from './components/CustomerStage';
 import { CounterWorkstation } from './components/CounterWorkstation';
 import { CandyShelf } from './components/CandyShelf';
 import { GrimoireModal, NightSummaryModal } from './components/GrimoireModal';
+import { getCandyItemPayment, getComboMultiplier, getJarUpgradeCost, getShopUpgradeCost, getTipAmount } from './utils/gameLogic';
 
 const INITIAL_JARS: Record<CandyId, CandyJarState> = {
   spectral_lollipop: {
@@ -271,10 +272,7 @@ export function App() {
       const monsterDef = MONSTER_DEFINITIONS.find((m) => m.id === targetCustomer.monsterId)!;
 
       // Calculate candy payment
-      const baseCandyValue = Math.round(candyDef.basePrice * (1 + (jar.level - 1) * 0.35));
-      const rushMult = sugarRushActive ? 1.5 : 1;
-      const vipMult = targetCustomer.isVip ? 2 : 1;
-      const itemPayment = Math.round(baseCandyValue * rushMult * vipMult);
+      const itemPayment = getCandyItemPayment(candyDef.basePrice, jar.level, sugarRushActive, Boolean(targetCustomer.isVip));
 
       // Update customer orders
       const updatedOrders = targetCustomer.orders.map((o, idx) =>
@@ -308,17 +306,13 @@ export function App() {
         // Full order completed! Calculate generous tip & combo bonus
         const newCombo = combo + 1;
         setCombo(newCombo);
-        const comboMult = 1 + Math.min(newCombo, 10) * 0.15;
-        const firefliesTipMult = 1 + firefliesLevel * 0.2;
-        const speedBonus = targetCustomer.patience >= 65 ? 1.25 : 1.0;
-
-        const tipAmount = Math.round(
-          itemPayment *
-            0.45 *
-            monsterDef.tipMultiplier *
-            comboMult *
-            firefliesTipMult *
-            speedBonus
+        const comboMult = getComboMultiplier(newCombo);
+        const tipAmount = getTipAmount(
+          itemPayment,
+          monsterDef.tipMultiplier,
+          newCombo,
+          firefliesLevel,
+          targetCustomer.patience
         );
         const totalGain = itemPayment + tipAmount;
 
@@ -538,7 +532,7 @@ export function App() {
       e.stopPropagation();
       const def = CANDY_DEFINITIONS.find((c) => c.id === candyId)!;
       const jar = jars[candyId];
-      const cost = Math.round(def.basePrice * 2.5 * Math.pow(1.65, jar.level - 1));
+      const cost = getJarUpgradeCost(def.basePrice, jar.level);
       if (shards < cost) return;
 
       soundEngine.playUpgrade();
@@ -676,7 +670,7 @@ export function App() {
     (upgradeId: string) => {
       const target = upgrades.find((u) => u.id === upgradeId);
       if (!target || target.level >= target.maxLevel) return;
-      const cost = Math.round(target.baseCost * Math.pow(target.costMultiplier, target.level));
+      const cost = getShopUpgradeCost(target.baseCost, target.costMultiplier, target.level);
       if (shards < cost) return;
 
       soundEngine.playUpgrade();
@@ -861,6 +855,10 @@ export function App() {
   // Keyboard Shortcuts: [1]-[6] for Candy Jars, [Space] for Cauldron, [T] for Tea
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (showInfo) {
+        if (e.key === 'Escape') setShowInfo(false);
+        return;
+      }
       if (grimoireOpen || nightSummaryOpen) {
         if (e.key === 'Escape') setGrimoireOpen(false);
         return;
@@ -890,6 +888,7 @@ export function App() {
   }, [
     grimoireOpen,
     nightSummaryOpen,
+    showInfo,
     handleJarClick,
     handleCauldronClick,
     handleUseSoothingTea,
@@ -899,7 +898,7 @@ export function App() {
   const affordableUpgradesCount =
     upgrades.filter((u) => {
       if (u.level >= u.maxLevel) return false;
-      const cost = Math.round(u.baseCost * Math.pow(u.costMultiplier, u.level));
+      const cost = getShopUpgradeCost(u.baseCost, u.costMultiplier, u.level);
       return shards >= cost;
     }).length +
     CANDY_DEFINITIONS.filter((c) => !jars[c.id].unlocked && shards >= c.unlockCost).length;
@@ -935,7 +934,7 @@ export function App() {
   };
 
   return (
-    <main className="h-screen w-screen overflow-hidden flex flex-col bg-[#120E1E] text-[#FFF8E7] select-none">
+    <main className="flex min-h-[100dvh] w-full flex-col overflow-x-hidden bg-[#120E1E] text-[#FFF8E7] select-none">
       {/* 1. Top HUD Bar */}
       <TopHud
         nightNumber={nightNumber}
@@ -965,6 +964,7 @@ export function App() {
           setGrimoireTab(tab);
           setGrimoireOpen(true);
         }}
+        onOpenInfo={() => setShowInfo(true)}
       />
 
       {/* 2. Upper-Middle Nocturnal Customer Stage */}
@@ -1039,19 +1039,9 @@ export function App() {
         onStartNextNight={handleStartNextNight}
       />
 
-      {/* Bouton Infos technique */}
-      <button
-        onClick={() => setShowInfo(true)}
-        className="fixed top-2.5 right-2.5 z-[100] flex items-center gap-1 rounded-lg border border-slate-700/60 bg-slate-900/80 px-2 py-1 text-xs text-amber-200 shadow-md backdrop-blur hover:bg-slate-800 transition cursor-pointer select-none"
-        title="Comment ce jeu a été fait"
-        aria-label="Infos sur le jeu"
-      >
-        <span>ℹ️</span>
-        <span className="hidden sm:inline">Infos</span>
-      </button>
-      <div className="pointer-events-none fixed bottom-1 left-2 z-[90] text-[10px] text-slate-300/70">
+      <footer className="relative z-10 px-3 py-2 text-center text-[10px] text-slate-300/70">
         Graphismes générés par IA
-      </div>
+      </footer>
       <InfoModal isOpen={showInfo} onClose={() => setShowInfo(false)} />
     </main>
   );

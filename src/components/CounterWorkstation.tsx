@@ -42,14 +42,14 @@ export const CounterWorkstation: React.FC<CounterWorkstationProps> = ({
     : null;
 
   return (
-    <div className="relative z-20 wood-shelf px-3 md:px-6 py-2 flex items-center justify-between gap-2 md:gap-4 select-none">
+    <div className="relative z-20 wood-shelf px-2 sm:px-3 md:px-6 py-2 flex items-center justify-between gap-1.5 sm:gap-2 md:gap-4 select-none">
       {/* Left: Interactive Sugar Cauldron (Clicker Mechanic) */}
-      <div className="flex items-center gap-2.5 md:gap-3">
+      <div className="flex items-center gap-1.5 sm:gap-2.5 md:gap-3">
         <button
           type="button"
           onClick={onCauldronClick}
-          title="Touiller le Chaudron de Sucre [Touche Espace] : Gagnez des Éclats et chargez la Ferveur Sucrée !"
-          className={`group relative pixel-btn rounded-xl px-3 py-1.5 flex items-center gap-2.5 cursor-pointer ${
+          title="Touiller le Chaudron de Sucre : gagnez des Éclats et chargez la Ferveur Sucrée !"
+          className={`group relative pixel-btn flex min-h-11 items-center gap-2.5 rounded-xl px-2 py-1.5 sm:px-3 cursor-pointer ${
             sugarRushActive
               ? 'bg-gradient-to-r from-[#5B2EC2] to-[#9D65FF] border-[#FFD166]'
               : 'bg-[#1D152E] hover:bg-[#281D3F] border-[#6C5396]'
@@ -133,7 +133,7 @@ export const CounterWorkstation: React.FC<CounterWorkstationProps> = ({
             <button
               type="button"
               onClick={onClearSelectedCandy}
-              className="ml-1 px-2 py-0.5 rounded bg-[#2E2344] hover:bg-[#3F305C] text-[10px] text-[#C4B5D6] cursor-pointer"
+              className="ml-1 inline-flex min-h-11 items-center justify-center rounded bg-[#2E2344] px-3 text-[10px] text-[#C4B5D6] hover:bg-[#3F305C] cursor-pointer"
             >
               Poser
             </button>
@@ -158,14 +158,15 @@ export const CounterWorkstation: React.FC<CounterWorkstationProps> = ({
           disabled={teaCooldown > 0 || !hasWaitingCustomers}
           onClick={onUseSoothingTea}
           title="Servir une Tisane de Camomille : Redonne +35% de patience à tous les monstres présents !"
-          className={`pixel-btn rounded-xl px-2.5 md:px-3 py-1.5 flex items-center gap-2 text-xs font-bold cursor-pointer ${
+          className={`pixel-btn flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 py-1.5 sm:px-3 text-xs font-bold cursor-pointer ${
             teaCooldown === 0 && hasWaitingCustomers
               ? 'bg-[#213B34] border-[#4EE29A] text-[#4EE29A]'
               : 'bg-[#1B1429] border-[#3A2C52] text-[#C4B5D6]/50 opacity-70 cursor-not-allowed'
           }`}
         >
-          <Coffee className="w-4 h-4 shrink-0" />
-          <div className="text-left leading-tight">
+          <Coffee className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="sr-only sm:hidden">Servir une tisane de camomille (+35% de patience)</span>
+          <div className="hidden text-left leading-tight sm:block">
             <div className="hidden sm:block">Tisane Douce</div>
             <div className="font-mono-num text-[10px]">
               {teaCooldown > 0 ? `${Math.ceil(teaCooldown)}s` : '+35% Patience'}
@@ -179,14 +180,15 @@ export const CounterWorkstation: React.FC<CounterWorkstationProps> = ({
           disabled={!hasEmptyCustomerSlot}
           onClick={onRingCustomerBell}
           title="Sonner la Clochette d'Appel : Fait venir un client immédiatement (+5 🪙 bonus d'accueil !)"
-          className={`pixel-btn rounded-xl px-2.5 md:px-3 py-1.5 flex items-center gap-2 text-xs font-bold cursor-pointer ${
+          className={`pixel-btn flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-xl px-2 py-1.5 sm:px-3 text-xs font-bold cursor-pointer ${
             hasEmptyCustomerSlot
               ? 'bg-[#3A2859] border-[#FFB347] text-[#FFD166]'
               : 'bg-[#1B1429] border-[#3A2C52] text-[#C4B5D6]/50 opacity-60 cursor-not-allowed'
           }`}
         >
-          <Bell className={`w-4 h-4 shrink-0 ${hasEmptyCustomerSlot ? 'animate-bounce' : ''}`} />
-          <div className="text-left leading-tight">
+          <Bell className={`w-4 h-4 shrink-0 ${hasEmptyCustomerSlot ? 'animate-bounce' : ''}`} aria-hidden="true" />
+          <span className="sr-only sm:hidden">Sonner la clochette d'appel (+5 éclats de bonus)</span>
+          <div className="hidden text-left leading-tight sm:block">
             <div className="hidden sm:block">Appeler Client</div>
             <div className="font-mono-num text-[10px] text-[#4EE29A]">+5 🪙 Bonus</div>
           </div>

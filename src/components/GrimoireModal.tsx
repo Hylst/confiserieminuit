@@ -8,6 +8,7 @@ import {
 import { CANDY_DEFINITIONS, MONSTER_DEFINITIONS } from '../data/gameData';
 import { CandySprite, MonsterSprite, MoonShardIcon } from './PixelSprites';
 import { BookOpen, CheckCircle2, Moon, Sparkles, Star, Trophy, X } from 'lucide-react';
+import { getShopUpgradeCost } from '../utils/gameLogic';
 
 interface GrimoireModalProps {
   isOpen: boolean;
@@ -35,7 +36,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
   if (!isOpen) return null;
 
   const getUpgradeCost = (u: ShopUpgrade) =>
-    Math.round(u.baseCost * Math.pow(u.costMultiplier, u.level));
+    getShopUpgradeCost(u.baseCost, u.costMultiplier, u.level);
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/65 backdrop-blur-xs animate-fadeIn select-none">
@@ -43,7 +44,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
       <div className="flex-1" onClick={onClose} />
 
       {/* Slide-over Apothecary Grimoire Drawer */}
-      <aside className="relative w-full max-w-lg h-full bg-[#181226] border-l-4 border-[#4A3869] shadow-2xl flex flex-col overflow-hidden">
+      <div role="dialog" aria-modal="true" aria-labelledby="grimoire-title" tabIndex={-1} className="relative w-full max-w-lg h-full bg-[#181226] border-l-4 border-[#4A3869] shadow-2xl flex flex-col overflow-hidden">
         {/* Drawer Header */}
         <div className="p-4 wood-panel border-t-0 border-x-0 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -51,7 +52,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
               <BookOpen className="w-5 h-5 text-[#FFD166]" />
             </div>
             <div>
-              <h2 className="font-display-pixel text-lg text-[#FFF8E7]">
+              <h2 id="grimoire-title" className="font-display-pixel text-lg text-[#FFF8E7]">
                 Grimoire de l’Apothicaire
               </h2>
               <p className="text-xs text-[#C4B5D6]">
@@ -68,10 +69,12 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
               </span>
             </div>
             <button
+              type="button"
               onClick={onClose}
-              className="p-1.5 rounded-lg bg-[#2E2344] hover:bg-[#3F305C] text-[#FFF8E7] cursor-pointer"
+              aria-label="Fermer le grimoire"
+              className="flex h-11 w-11 items-center justify-center rounded-lg bg-[#2E2344] hover:bg-[#3F305C] text-[#FFF8E7] cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -80,28 +83,32 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
         <div className="px-4 pt-3 bg-[#140F21] border-b border-[#382A52] flex gap-2">
           <button
             onClick={() => onChangeTab('upgrades')}
-            className={`px-4 py-2 rounded-t-xl font-display-pixel text-sm font-bold border-t-2 border-x-2 transition-colors cursor-pointer ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-t-xl px-3 py-2 font-display-pixel text-xs sm:px-4 sm:text-sm font-bold border-t-2 border-x-2 transition-colors cursor-pointer ${
               activeTab === 'upgrades'
                 ? 'bg-[#1F1830] border-[#FFB347] text-[#FFD166]'
                 : 'bg-[#120E1E] border-transparent text-[#C4B5D6] hover:text-[#FFF8E7]'
             }`}
           >
-            ✨ Améliorations & Recettes
+            <span aria-hidden="true">✨</span>
+            <span className="hidden sm:inline">&nbsp;Améliorations &amp; Recettes</span>
+            <span className="sm:hidden">&nbsp;Améliorations</span>
           </button>
           <button
             onClick={() => onChangeTab('bestiary')}
-            className={`px-4 py-2 rounded-t-xl font-display-pixel text-sm font-bold border-t-2 border-x-2 transition-colors cursor-pointer ${
+            className={`inline-flex min-h-11 items-center justify-center rounded-t-xl px-3 py-2 font-display-pixel text-xs sm:px-4 sm:text-sm font-bold border-t-2 border-x-2 transition-colors cursor-pointer ${
               activeTab === 'bestiary'
                 ? 'bg-[#1F1830] border-[#FFB347] text-[#FFD166]'
                 : 'bg-[#120E1E] border-transparent text-[#C4B5D6] hover:text-[#FFF8E7]'
             }`}
           >
-            🎃 Carnet des Monstres
+            <span aria-hidden="true">🎃</span>
+            <span className="hidden sm:inline">&nbsp;Carnet des Monstres</span>
+            <span className="sm:hidden">&nbsp;Monstres</span>
           </button>
         </div>
 
         {/* Drawer Body */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-5">
+        <div className="flex-1 overflow-y-auto p-4 space-y-5" tabIndex={0} role="region" aria-label="Contenu du grimoire">
           {activeTab === 'upgrades' ? (
             <>
               {/* Section 1: Locked Exotic Candy Recipes */}
@@ -116,14 +123,14 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                     return (
                       <div
                         key={candy.id}
-                        className="wood-panel rounded-xl p-3 flex items-center justify-between gap-3"
+                        className="wood-panel rounded-xl p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
                           <div className="w-12 h-12 rounded-xl bg-[#140F21] border border-[#4A3869] flex items-center justify-center shrink-0">
                             <CandySprite candyId={candy.id} className="w-9 h-9" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-display-pixel text-sm font-bold text-[#FFF8E7]">
                                 {candy.name}
                               </span>
@@ -136,14 +143,14 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                         </div>
 
                         {jar.unlocked ? (
-                          <span className="px-3 py-1.5 rounded-lg bg-[#254238] border border-[#4EE29A] text-[#4EE29A] text-xs font-bold flex items-center gap-1 shrink-0">
-                            <CheckCircle2 className="w-4 h-4" /> Débloqué
+                          <span className="inline-flex w-full items-center justify-center gap-1 rounded-lg border border-[#4EE29A] bg-[#254238] px-3 py-2 text-xs font-bold text-[#4EE29A] sm:w-auto sm:shrink-0">
+                            <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Débloqué
                           </span>
                         ) : (
                           <button
                             onClick={() => onUnlockJar(candy.id)}
                             disabled={!canAfford}
-                            className={`pixel-btn px-3 py-2 rounded-xl font-mono-num text-xs font-extrabold shrink-0 cursor-pointer ${
+                            className={`pixel-btn min-h-11 w-full rounded-xl px-3 py-2 font-mono-num text-xs font-extrabold cursor-pointer sm:w-auto sm:shrink-0 ${
                               canAfford
                                 ? 'bg-gradient-to-b from-[#7E4AE8] to-[#5B2EC2] border-[#FFD166] text-[#FFF8E7]'
                                 : 'bg-[#1A1329] border-[#382A52] text-[#C4B5D6]/50 cursor-not-allowed'
@@ -185,14 +192,14 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                     return (
                       <div
                         key={up.id}
-                        className="wood-panel rounded-xl p-3 flex items-center justify-between gap-3"
+                        className="wood-panel rounded-xl p-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <div className="flex items-start gap-3">
+                        <div className="flex min-w-0 items-start gap-3">
                           <div className="w-11 h-11 rounded-xl bg-[#140F21] border border-[#4A3869] flex items-center justify-center text-xl shrink-0">
                             {iconEmoji}
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="font-display-pixel text-sm font-bold text-[#FFF8E7]">
                                 {up.name}
                               </span>
@@ -208,14 +215,14 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
                         </div>
 
                         {isMaxed ? (
-                          <span className="px-3 py-1.5 rounded-lg bg-[#254238] border border-[#4EE29A] text-[#4EE29A] text-xs font-bold shrink-0">
+                          <span className="inline-flex w-full items-center justify-center rounded-lg border border-[#4EE29A] bg-[#254238] px-3 py-2 text-xs font-bold text-[#4EE29A] sm:w-auto sm:shrink-0">
                             MAX
                           </span>
                         ) : (
                           <button
                             onClick={() => onBuyUpgrade(up.id)}
                             disabled={!canAfford}
-                            className={`pixel-btn px-3 py-2 rounded-xl font-mono-num text-xs font-extrabold shrink-0 cursor-pointer ${
+                            className={`pixel-btn min-h-11 w-full rounded-xl px-3 py-2 font-mono-num text-xs font-extrabold cursor-pointer sm:w-auto sm:shrink-0 ${
                               canAfford
                                 ? 'bg-gradient-to-b from-[#FFB347] to-[#E08A1E] border-[#FFF8E7] text-[#1A112B]'
                                 : 'bg-[#1A1329] border-[#382A52] text-[#C4B5D6]/50 cursor-not-allowed'
@@ -284,7 +291,7 @@ export const GrimoireModal: React.FC<GrimoireModalProps> = ({
             </div>
           )}
         </div>
-      </aside>
+      </div>
     </div>
   );
 };
@@ -307,13 +314,13 @@ export const NightSummaryModal: React.FC<NightSummaryModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs select-none" role="dialog" aria-modal="true" aria-labelledby="night-summary-title">
       <div className="w-full max-w-md wood-panel rounded-2xl p-6 border-4 border-[#FFB347] shadow-2xl text-center relative overflow-hidden">
         <div className="w-14 h-14 mx-auto rounded-2xl bg-[#2E2344] border-2 border-[#FFD166] flex items-center justify-center mb-3 shadow-lg">
           <Moon className="w-7 h-7 text-[#FFD166]" />
         </div>
 
-        <h2 className="font-display-pixel text-2xl text-[#FFF8E7]">
+        <h2 id="night-summary-title" className="font-display-pixel text-2xl text-[#FFF8E7]">
           L’Aube se Lève sur la Nuit {stats.nightNumber}
         </h2>
         <p className="text-xs text-[#C4B5D6] mt-1">
@@ -363,13 +370,13 @@ export const NightSummaryModal: React.FC<NightSummaryModalProps> = ({
         <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
           <button
             onClick={onOpenGrimoire}
-            className="flex-1 pixel-btn py-2.5 px-4 rounded-xl bg-[#2E2344] border-[#9D65FF] text-[#FFF8E7] font-display-pixel text-sm font-bold cursor-pointer"
+            className="inline-flex min-h-11 flex-1 items-center justify-center pixel-btn py-2.5 px-4 rounded-xl bg-[#2E2344] border-[#9D65FF] text-[#FFF8E7] font-display-pixel text-sm font-bold cursor-pointer"
           >
             📖 Ouvrir le Grimoire
           </button>
           <button
             onClick={onStartNextNight}
-            className="flex-1 pixel-btn py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#4EE29A] to-[#2BB673] border-[#FFF8E7] text-[#120E1E] font-display-pixel text-sm font-extrabold cursor-pointer"
+            className="inline-flex min-h-11 flex-1 items-center justify-center pixel-btn py-2.5 px-4 rounded-xl bg-gradient-to-b from-[#4EE29A] to-[#2BB673] border-[#FFF8E7] text-[#120E1E] font-display-pixel text-sm font-extrabold cursor-pointer"
           >
             🌙 Nuit {stats.nightNumber + 1} →
           </button>
